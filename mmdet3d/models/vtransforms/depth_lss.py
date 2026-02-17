@@ -79,11 +79,16 @@ class DepthLSSTransform(BaseDepthTransform):
             self.downsample = nn.Identity()
 
     @force_fp32()
-    def get_cam_feats(self, x, d):
+    def get_cam_feats(self, x, d, mats_dict=None):
         B, N, C, fH, fW = x.shape
 
         d = d.view(B * N, *d.shape[2:])
         x = x.view(B * N, C, fH, fW)
+
+        # --- FIX START ---
+        if d.shape[1] > 1:
+            d = d[:, :1]
+        # --- FIX END ---
 
         d = self.dtransform(d)
         x = torch.cat([d, x], dim=1)
